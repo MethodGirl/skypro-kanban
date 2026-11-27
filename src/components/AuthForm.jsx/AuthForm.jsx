@@ -108,8 +108,8 @@ const AuthForm = ({ isLogin }) => {
         : await signUp(formData);
 
       if (data) {
-        setIsAuth(true);
         sessionStorage.setItem("userInfo", JSON.stringify(data));
+        setIsAuth(true);
         navigate("/");
       }
     } catch {

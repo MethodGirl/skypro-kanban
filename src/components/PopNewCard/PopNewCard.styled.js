@@ -143,7 +143,8 @@ export const FormTextarea = styled.textarea`
   outline: none;
   padding: 20px;
   background: transparent;
-  border: 0.7px solid rgba(148, 166, 190, 0.4);
+  border: ${({ $error }) =>
+    $error ? "1px solid #F84D4D" : "0.7px solid rgba(148, 166, 190, 0.4)"};
   border-radius: 8px;
   font-size: 14px;
   line-height: 1;
@@ -167,6 +168,13 @@ export const FormTextarea = styled.textarea`
     max-width: 100%;
     height: 34px;
   }
+`;
+
+export const FormError = styled.p`
+  color: #f84d4d;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 8px;
 `;
 
 export const Categories = styled.div`

@@ -16,6 +16,7 @@ import {
   FormLabel,
   FormInput,
   FormTextarea,
+  FormError,
   Categories,
   CategoriesTitle,
   CategoriesList,
@@ -36,14 +37,20 @@ const PopNewCard = ({ onClose, token }) => {
   });
 
   const [error, setError] = useState("");
+  const [descriptionError, setDescriptionError] = useState("");
   const [isSending, setIsSending] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+    if (!formData.description.trim()) {
+      setDescriptionError("Заполните описание задачи");
+      return;
+    }
+
     const task = {
       title: formData.title.trim() || "Новая задача",
-      description: formData.description,
+      description: formData.description.trim(),
       topic: formData.topic || "Research",
       status: formData.status || "Без статуса",
       date: formData.date || new Date().toISOString(),
@@ -52,6 +59,7 @@ const PopNewCard = ({ onClose, token }) => {
     try {
       setIsSending(true);
       setError("");
+      setDescriptionError("");
 
       await postTask({ task, token });
 
@@ -115,13 +123,22 @@ const PopNewCard = ({ onClose, token }) => {
                     value={formData.description}
                     id="textArea"
                     placeholder="Введите описание задачи..."
-                    onChange={(event) =>
+                    aria-invalid={Boolean(descriptionError)}
+                    aria-describedby={
+                      descriptionError ? "description-error" : undefined
+                    }
+                    $error={Boolean(descriptionError)}
+                    onChange={(event) => {
                       setFormData({
                         ...formData,
                         description: event.target.value,
-                      })
-                    }
+                      });
+                      setDescriptionError("");
+                    }}
                   />
+                  {descriptionError && (
+                    <FormError id="description-error">{descriptionError}</FormError>
+                  )}
                 </FormBlock>
               </PopNewCardForm>
               <Calendar

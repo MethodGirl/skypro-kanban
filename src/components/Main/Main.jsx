@@ -10,7 +10,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
 
 import { putTask } from "../../services/api.js";
-import { TOKEN } from "../../constants.js";
+import { useAuth } from "../../context/auth/useAuth.js";
 
 const STATUSES = [
   "Без статуса",
@@ -22,6 +22,7 @@ const STATUSES = [
 
 const Main = () => {
   const { tasks, setTasks, isLoading, error } = useTask();
+  const { token } = useAuth();
   const { theme } = useTheme();
 
   const [saveError, setSaveError] = useState("");
@@ -82,7 +83,7 @@ const Main = () => {
           changedTasks.map((task) =>
             putTask({
               id: task._id,
-              token: TOKEN,
+              token,
               task: {
                 title: task.title,
                 description: task.description,

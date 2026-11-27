@@ -1,9 +1,10 @@
 import { fetchTasks } from "../../services/api.js";
 import TaskContext from "./TaskContext";
-import { useCallback, useState } from "react";
-import { TOKEN } from "../../constants.js";
+import { useCallback, useMemo, useState } from "react";
+import { useAuth } from "../auth/useAuth.js";
 
 export function TaskContextProvider({ children }) {
+  const { token } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -12,7 +13,7 @@ export function TaskContextProvider({ children }) {
     try {
       setError("");
 
-      const data = await fetchTasks({ token: TOKEN });
+      const data = await fetchTasks({ token });
 
       if (data) {
         const savedOrder = JSON.parse(
@@ -35,18 +36,18 @@ export function TaskContextProvider({ children }) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [token]);
+
+  const value = useMemo(() => ({
+    tasks,
+    setTasks,
+    isLoading,
+    error,
+    getTasks,
+  }), [tasks, setTasks, isLoading, error, getTasks])
 
   return (
-    <TaskContext.Provider
-      value={{
-        tasks,
-        setTasks,
-        isLoading,
-        error,
-        getTasks,
-      }}
-    >
+    <TaskContext.Provider value={value}>
       {children}
     </TaskContext.Provider>
   );

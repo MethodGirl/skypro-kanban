@@ -41,6 +41,7 @@ const PopBrowse = ({ task, token }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const [descriptionError, setDescriptionError] = useState("");
   const [formData, setFormData] = useState(null);
 
   useEffect(() => {
@@ -72,6 +73,7 @@ const PopBrowse = ({ task, token }) => {
     });
 
     setError("");
+    setDescriptionError("");
     setIsEditing(true);
   };
 
@@ -85,17 +87,24 @@ const PopBrowse = ({ task, token }) => {
     });
 
     setError("");
+    setDescriptionError("");
     setIsEditing(false);
   };
 
   const handleSave = async () => {
+    if (!formData.description.trim()) {
+      setDescriptionError("Заполните описание задачи");
+      return;
+    }
+
     try {
       setIsSaving(true);
       setError("");
+      setDescriptionError("");
 
       const updatedTask = {
         title: formData.title,
-        description: formData.description,
+        description: formData.description.trim(),
         topic: formData.topic,
         status: formData.status,
         date: formData.date,
@@ -121,6 +130,10 @@ const PopBrowse = ({ task, token }) => {
       ...prev,
       [field]: value,
     }));
+
+    if (field === "description") {
+      setDescriptionError("");
+    }
   };
 
   if (!task) {
@@ -204,10 +217,15 @@ const PopBrowse = ({ task, token }) => {
                   <FormBrowseTextarea
                     $isEditing={isEditing}
                     $theme={theme}
+                    $error={Boolean(descriptionError)}
                     name="text"
                     id="textArea01"
                     readOnly={!isEditing}
                     placeholder="Введите описание задачи..."
+                    aria-invalid={Boolean(descriptionError)}
+                    aria-describedby={
+                      descriptionError ? "description-error" : undefined
+                    }
                     value={
                       isEditing ? formData.description : task.description || ""
                     }
@@ -215,6 +233,11 @@ const PopBrowse = ({ task, token }) => {
                       updateField("description", event.target.value)
                     }
                   />
+                  {descriptionError && (
+                    <ErrorMessage id="description-error">
+                      {descriptionError}
+                    </ErrorMessage>
+                  )}
                 </FormBrowseBlock>
               </PopBrowseForm>
 

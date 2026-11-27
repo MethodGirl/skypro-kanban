@@ -200,7 +200,8 @@ export const FormBrowseTextarea = styled.textarea`
   background-color: ${({ $theme }) =>
     $theme === "light" ? "#eaeef6" : "#20202C"};
   color: ${({ $theme }) => ($theme === "light" ? "#000000" : "#94a6be")};
-  border: 0.7px solid rgba(148, 166, 190, 0.4);
+  border: ${({ $error }) =>
+    $error ? "1px solid #F84D4D" : "0.7px solid rgba(148, 166, 190, 0.4)"};
   border-radius: 8px;
   font-family: "Roboto", sans-serif;
   font-size: 14px;
